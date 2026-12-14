@@ -85,10 +85,10 @@ Formato: `"S/ "#,0.00;("S/ "#,0.00);"S/ "0.00`. Contexto de prueba: **2025 (mes 
 ## Crecimiento interanual
 
 ```dax
-Crecimiento interanual = VAR Prev = [Ventas anio anterior] RETURN IF(NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))
+Crecimiento interanual = VAR Prev = [Ventas anio anterior] RETURN IF(HASONEVALUE(DimFecha[Anio]) && NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))
 ```
 
-BLANK cuando no hay base comparable o su valor es cero.
+BLANK cuando no hay base comparable, su valor es cero o hay varios años en contexto (fila Total).
 
 Formato: `0.00%`. Contexto de prueba: **2025 (mes único si aplica)**. Valor esperado sin formato: **0.13792732900191507**. Estado DAX: pendiente de ejecutar.
 

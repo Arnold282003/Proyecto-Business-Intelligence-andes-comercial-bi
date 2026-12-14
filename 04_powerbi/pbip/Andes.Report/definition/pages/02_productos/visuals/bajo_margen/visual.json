@@ -55,10 +55,29 @@
                 }
               },
               "queryRef": "FactVentas.Margen bruto porcentual",
-              "nativeQueryRef": "Margen bruto porcentual"
+              "nativeQueryRef": "Margen bruto porcentual",
+              "displayName": "Margen bruto"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactVentas"
+                  }
+                },
+                "Property": "Margen bruto porcentual"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -75,7 +94,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Productos menos rentables: ordenar por margen'"
+                  "Value": "'Productos con menor margen'"
                 }
               }
             }

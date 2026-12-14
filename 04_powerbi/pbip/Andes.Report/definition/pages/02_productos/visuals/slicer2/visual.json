@@ -27,11 +27,40 @@
                 }
               },
               "queryRef": "DimProducto.Categoria",
-              "nativeQueryRef": "Categoria"
+              "nativeQueryRef": "Categoria",
+              "displayName": "Categoría"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "header": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -47,13 +76,18 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Categoria'"
+                  "Value": "'Categoría'"
                 }
               }
             }
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "Categoria",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

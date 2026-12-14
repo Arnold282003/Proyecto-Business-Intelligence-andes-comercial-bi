@@ -27,11 +27,40 @@
                 }
               },
               "queryRef": "DimFecha.Anio",
-              "nativeQueryRef": "Anio"
+              "nativeQueryRef": "Anio",
+              "displayName": "Año"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "header": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -47,13 +76,18 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Anio'"
+                  "Value": "'Año'"
                 }
               }
             }
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "Anio",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

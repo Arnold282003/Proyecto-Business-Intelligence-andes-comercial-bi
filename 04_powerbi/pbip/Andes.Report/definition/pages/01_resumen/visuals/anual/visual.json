@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimFecha.Anio",
-              "nativeQueryRef": "Anio"
+              "nativeQueryRef": "Anio",
+              "displayName": "Año"
             }
           ]
         },
@@ -59,7 +60,8 @@
                 }
               },
               "queryRef": "FactVentas.Ventas anio anterior",
-              "nativeQueryRef": "Ventas anio anterior"
+              "nativeQueryRef": "Ventas anio anterior",
+              "displayName": "Ventas año anterior"
             }
           ]
         }

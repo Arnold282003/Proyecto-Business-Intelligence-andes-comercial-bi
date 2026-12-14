@@ -2,7 +2,7 @@
   {
     "Pagina": "01_resumen",
     "Visual": "slicer0",
-    "Titulo": "Anio",
+    "Titulo": "Año",
     "Tipo": "slicer",
     "X": 24,
     "Y": 16,
@@ -17,7 +17,7 @@
   {
     "Pagina": "01_resumen",
     "Visual": "slicer1",
-    "Titulo": "Region",
+    "Titulo": "Región",
     "Tipo": "slicer",
     "X": 489,
     "Y": 16,
@@ -32,7 +32,7 @@
   {
     "Pagina": "01_resumen",
     "Visual": "slicer2",
-    "Titulo": "Categoria",
+    "Titulo": "Categoría",
     "Tipo": "slicer",
     "X": 954,
     "Y": 16,
@@ -47,7 +47,7 @@
   {
     "Pagina": "02_productos",
     "Visual": "slicer0",
-    "Titulo": "Anio",
+    "Titulo": "Año",
     "Tipo": "slicer",
     "X": 24,
     "Y": 16,
@@ -62,7 +62,7 @@
   {
     "Pagina": "02_productos",
     "Visual": "slicer1",
-    "Titulo": "Region",
+    "Titulo": "Región",
     "Tipo": "slicer",
     "X": 489,
     "Y": 16,
@@ -77,7 +77,7 @@
   {
     "Pagina": "02_productos",
     "Visual": "slicer2",
-    "Titulo": "Categoria",
+    "Titulo": "Categoría",
     "Tipo": "slicer",
     "X": 954,
     "Y": 16,
@@ -92,7 +92,7 @@
   {
     "Pagina": "03_clientes",
     "Visual": "slicer0",
-    "Titulo": "Anio",
+    "Titulo": "Año",
     "Tipo": "slicer",
     "X": 24,
     "Y": 16,
@@ -107,7 +107,7 @@
   {
     "Pagina": "03_clientes",
     "Visual": "slicer1",
-    "Titulo": "Region",
+    "Titulo": "Región",
     "Tipo": "slicer",
     "X": 489,
     "Y": 16,
@@ -122,7 +122,7 @@
   {
     "Pagina": "03_clientes",
     "Visual": "slicer2",
-    "Titulo": "Categoria",
+    "Titulo": "Categoría",
     "Tipo": "slicer",
     "X": 954,
     "Y": 16,
@@ -137,7 +137,7 @@
   {
     "Pagina": "04_geografia",
     "Visual": "slicer0",
-    "Titulo": "Anio",
+    "Titulo": "Año",
     "Tipo": "slicer",
     "X": 24,
     "Y": 16,
@@ -152,7 +152,7 @@
   {
     "Pagina": "04_geografia",
     "Visual": "slicer1",
-    "Titulo": "Region",
+    "Titulo": "Región",
     "Tipo": "slicer",
     "X": 489,
     "Y": 16,
@@ -167,7 +167,7 @@
   {
     "Pagina": "04_geografia",
     "Visual": "slicer2",
-    "Titulo": "Categoria",
+    "Titulo": "Categoría",
     "Tipo": "slicer",
     "X": 954,
     "Y": 16,
@@ -212,7 +212,7 @@
   {
     "Pagina": "01_resumen",
     "Visual": "kpi2",
-    "Titulo": "Margen bruto porcentual",
+    "Titulo": "Margen bruto",
     "Tipo": "card",
     "X": 584,
     "Y": 112,
@@ -227,7 +227,7 @@
   {
     "Pagina": "01_resumen",
     "Visual": "kpi3",
-    "Titulo": "Numero de pedidos",
+    "Titulo": "Número de pedidos",
     "Tipo": "card",
     "X": 864,
     "Y": 112,
@@ -265,7 +265,7 @@
     "Alto": 290,
     "Campos": {
       "Category": [
-        "DimFecha.AnioMes"
+        "DimFecha.MesFecha"
       ],
       "Y": [
         "FactVentas.Ventas totales"
@@ -313,7 +313,7 @@
   {
     "Pagina": "02_productos",
     "Visual": "ranking",
-    "Titulo": "Ranking de productos",
+    "Titulo": "Productos más vendidos",
     "Tipo": "tableEx",
     "X": 24,
     "Y": 115,
@@ -349,7 +349,7 @@
   {
     "Pagina": "02_productos",
     "Visual": "bajo_margen",
-    "Titulo": "Productos menos rentables: ordenar por margen",
+    "Titulo": "Productos con menor margen",
     "Tipo": "tableEx",
     "X": 24,
     "Y": 500,
@@ -384,7 +384,7 @@
   {
     "Pagina": "03_clientes",
     "Visual": "kpi0",
-    "Titulo": "Clientes unicos",
+    "Titulo": "Clientes únicos",
     "Tipo": "card",
     "X": 24,
     "Y": 112,
@@ -429,7 +429,7 @@
   {
     "Pagina": "03_clientes",
     "Visual": "rfm",
-    "Titulo": "Clientes por RFM fijo al 31/12/2025",
+    "Titulo": "Clientes por segmento RFM (al 31/12/2025)",
     "Tipo": "clusteredBarChart",
     "X": 24,
     "Y": 260,
@@ -475,7 +475,7 @@
     "Alto": 320,
     "Campos": {
       "Category": [
-        "DimFecha.AnioMes"
+        "DimFecha.MesFecha"
       ],
       "Y": [
         "FactVentas.Clientes unicos"
@@ -528,7 +528,7 @@
     "Alto": 375,
     "Campos": {
       "Category": [
-        "DimFecha.AnioMes"
+        "DimFecha.MesFecha"
       ],
       "Y": [
         "FactVentas.Ventas totales",

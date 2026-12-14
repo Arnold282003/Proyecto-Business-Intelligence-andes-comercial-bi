@@ -27,11 +27,27 @@
                 }
               },
               "queryRef": "FactVentas.Margen bruto porcentual",
-              "nativeQueryRef": "Margen bruto porcentual"
+              "nativeQueryRef": "Margen bruto porcentual",
+              "displayName": "Margen bruto"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -47,7 +63,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Margen bruto porcentual'"
+                  "Value": "'Margen bruto'"
                 }
               }
             }

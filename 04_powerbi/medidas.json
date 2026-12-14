@@ -49,9 +49,9 @@
   },
   {
     "nombre": "Crecimiento interanual",
-    "dax": "VAR Prev = [Ventas anio anterior] RETURN IF(NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))",
+    "dax": "VAR Prev = [Ventas anio anterior] RETURN IF(HASONEVALUE(DimFecha[Anio]) && NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))",
     "formato": "0.00%",
-    "explicacion": "BLANK cuando no hay base comparable o su valor es cero."
+    "explicacion": "BLANK cuando no hay base comparable, su valor es cero o hay varios años en contexto (fila Total)."
   },
   {
     "nombre": "Ventas YTD",

@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimFecha.Anio",
-              "nativeQueryRef": "Anio"
+              "nativeQueryRef": "Anio",
+              "displayName": "Año"
             },
             {
               "field": {
@@ -83,7 +84,8 @@
                 }
               },
               "queryRef": "FactVentas.Crecimiento interanual",
-              "nativeQueryRef": "Crecimiento interanual"
+              "nativeQueryRef": "Crecimiento interanual",
+              "displayName": "Crecimiento vs año anterior"
             }
           ]
         }

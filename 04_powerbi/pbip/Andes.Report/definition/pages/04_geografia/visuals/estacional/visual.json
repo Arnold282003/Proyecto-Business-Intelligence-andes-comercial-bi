@@ -45,7 +45,8 @@
                 }
               },
               "queryRef": "DimFecha.Anio",
-              "nativeQueryRef": "Anio"
+              "nativeQueryRef": "Anio",
+              "displayName": "Año"
             }
           ]
         },

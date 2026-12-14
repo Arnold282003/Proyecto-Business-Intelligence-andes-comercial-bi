@@ -55,7 +55,8 @@
                 }
               },
               "queryRef": "FactVentas.Ranking productos",
-              "nativeQueryRef": "Ranking productos"
+              "nativeQueryRef": "Ranking productos",
+              "displayName": "Ranking"
             },
             {
               "field": {
@@ -69,10 +70,29 @@
                 }
               },
               "queryRef": "FactVentas.Participacion producto",
-              "nativeQueryRef": "Participacion producto"
+              "nativeQueryRef": "Participacion producto",
+              "displayName": "Participación"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactVentas"
+                  }
+                },
+                "Property": "Ventas totales"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -89,7 +109,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ranking de productos'"
+                  "Value": "'Productos más vendidos'"
                 }
               }
             }

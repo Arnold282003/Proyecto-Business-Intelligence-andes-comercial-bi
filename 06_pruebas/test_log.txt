@@ -23,6 +23,6 @@ test_volume (__main__.DataTests) ... ok
 test_zero_division_reference (__main__.DataTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 17.174s
+Ran 23 tests in 16.920s
 
 OK

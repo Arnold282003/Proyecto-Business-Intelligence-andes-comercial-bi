@@ -14,7 +14,7 @@ MEASURES=[
 ('Ticket promedio','DIVIDE([Ventas totales],[Numero de pedidos])',MONEY,'Venta de líneas visibles por pedido visible; filtrado por categoría es ticket parcial.'),
 ('Unidades vendidas','SUM(FactVentas[Cantidad])','#,0','Cantidad total de artículos.'),
 ('Ventas anio anterior','CALCULATE([Ventas totales],SAMEPERIODLASTYEAR(DimFecha[Fecha]))',MONEY,'Mismo periodo calendario del año anterior. 2023 no tiene comparativo en este conjunto.'),
-('Crecimiento interanual','VAR Prev = [Ventas anio anterior] RETURN IF(NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))','0.00%','BLANK cuando no hay base comparable o su valor es cero.'),
+('Crecimiento interanual','VAR Prev = [Ventas anio anterior] RETURN IF(HASONEVALUE(DimFecha[Anio]) && NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))','0.00%','BLANK cuando no hay base comparable, su valor es cero o hay varios años en contexto (fila Total).'),
 ('Ventas YTD','TOTALYTD([Ventas totales],DimFecha[Fecha])',MONEY,'Acumulado hasta última fecha del contexto, reinicia en enero. Usar un año o eje AnioMes.'),
 ('Ventas mes anterior','IF(HASONEVALUE(DimFecha[AnioMes]),CALCULATE([Ventas totales],DATEADD(DimFecha[Fecha],-1,MONTH)))',MONEY,'Disponible con un único mes en contexto; sin total multimensual.'),
 ('Crecimiento mensual','VAR Prev = [Ventas mes anterior] RETURN IF(NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))','0.00%','Un único mes completo; comparar con mes completo previo. No usar slicer de días parciales.'),
@@ -40,7 +40,7 @@ def main():
     put(OUT/'medidas.dax','\n\n'.join(f'// {e}\n// Formato: {f}\n{n} = {d}' for n,d,f,e in MEASURES))
     put(MODEL/'definition/database.tmdl','database\n\tcompatibilityLevel: 1567\n\n')
     tables={p.stem:list(csv.DictReader(p.open(encoding='utf-8'))) for p in sorted((ROOT/'01_datos/star').glob('*.csv'))}
-    put(MODEL/'definition/model.tmdl','model Model\n\tculture: es-PE\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\n'+''.join(f'ref table {n}\n' for n in tables))
+    put(MODEL/'definition/model.tmdl','model Model\n\tculture: es-PE\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\nannotation __PBI_TimeIntelligenceEnabled = 0\n\n'+''.join(f'ref table {n}\n' for n in tables))
     js(MODEL/'definition.pbism',{'version':'4.2','settings':{}})
     path='https://raw.githubusercontent.com/Arnold282003/Proyecto-Business-Intelligence-andes-comercial-bi/main/01_datos/star/'
     expr=f'"{path}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]'
@@ -74,6 +74,8 @@ in
     Clean'''
         put(OUT/'powerquery'/f'{name}.m',m)
         text+=f'\n\tpartition {name} = m\n\t\tmode: import\n\t\tsource =\n'+''.join('\t\t\t\t'+line+'\n' for line in m.splitlines())
+        if name=='DimFecha':
+            text+='\n\t/// Primer día del mes, para ejes de fecha continuos.\n\tcolumn MesFecha = DATE(YEAR(DimFecha[Fecha]),MONTH(DimFecha[Fecha]),1)\n\t\tdataType: dateTime\n\t\tformatString: mmm yyyy\n\t\tsummarizeBy: none\n'
         if name=='FactVentas':
             for n,d,f,e in MEASURES:
                 text+=f"\n\t/// {e}\n\tmeasure '{n}' = {d}\n"
@@ -95,41 +97,56 @@ in
     js(OUT/'tema_andes.json',{'name':'Andes Comercial','dataColors':['#087F8C','#16324F','#F2B134','#7B6D8D','#DB5461','#68B0AB'],'background':'#F4F7FA','foreground':'#16324F','tableAccent':'#087F8C','textClasses':{'title':{'fontFace':'Segoe UI','fontSize':14},'label':{'fontFace':'Segoe UI','fontSize':11},'callout':{'fontFace':'Segoe UI','fontSize':28}}})
     def col(t,p):return {'Column':{'Expression':{'SourceRef':{'Entity':t}},'Property':p}}
     def measure(p):return {'Measure':{'Expression':{'SourceRef':{'Entity':'FactVentas'}},'Property':p}}
+    NAMES={'Anio':'Año','Region':'Región','Categoria':'Categoría','AnioMes':'Mes','MesFecha':'Mes','SegmentoRFM':'Segmento RFM','Ventas anio anterior':'Ventas año anterior','Participacion producto':'Participación','Margen bruto porcentual':'Margen bruto','Numero de pedidos':'Número de pedidos','Clientes unicos':'Clientes únicos','Ventas por categoria':'Ventas','Clientes segmento':'Clientes','Ranking productos':'Ranking','Descuento ponderado':'Descuento %','Crecimiento interanual':'Crecimiento vs año anterior'}
     def projection(f):
-        x=next(iter(f.values()));return {'field':f,'queryRef':x['Expression']['SourceRef']['Entity']+'.'+x['Property'],'nativeQueryRef':x['Property']}
+        x=next(iter(f.values()));p={'field':f,'queryRef':x['Expression']['SourceRef']['Entity']+'.'+x['Property'],'nativeQueryRef':x['Property']}
+        if x['Property'] in NAMES:p['displayName']=NAMES[x['Property']]
+        return p
     pages=[('01_resumen','Resumen ejecutivo'),('02_productos','Productos y rentabilidad'),('03_clientes','Análisis de clientes'),('04_geografia','Geografía y tiempo')]
     js(REPORT/'definition/pages/pages.json',{'$schema':sch('pagesMetadata','1.0.0'),'pageOrder':[p[0] for p in pages],'activePageName':pages[0][0]})
     spec=[]
-    def visual(page,name,title,kind,x,y,w,h,fields):
+    literal=lambda v: {'expr':{'Literal':{'Value':v}}}
+    def visual(page,name,title,kind,x,y,w,h,fields,sort=None,objects=None,sync=None):
         roles={role:{'projections':[projection(f) for f in fs]} for role,fs in fields.items()}
-        literal=lambda v: {'expr':{'Literal':{'Value':v}}}
         title_obj={'title':[{'properties':{'show':literal('true'),'text':literal("'"+title+"'")}}]}
-        obj={'$schema':sch('visualContainer','2.1.0'),'name':name,'position':{'x':x,'y':y,'z':len(spec),'width':w,'height':h,'tabOrder':len(spec)},'visual':{'visualType':kind,'query':{'queryState':roles},'visualContainerObjects':title_obj,'drillFilterOtherVisuals':True}}
+        query={'queryState':roles}
+        if sort:query['sortDefinition']={'sort':[{'field':f,'direction':d} for f,d in sort],'isDefaultSort':False}
+        v={'visualType':kind,'query':query}
+        if objects:v['objects']=objects
+        v['visualContainerObjects']=title_obj
+        if sync:v['syncGroup']={'groupName':sync,'fieldChanges':True,'filterChanges':True}
+        v['drillFilterOtherVisuals']=True
+        obj={'$schema':sch('visualContainer','2.1.0'),'name':name,'position':{'x':x,'y':y,'z':len(spec),'width':w,'height':h,'tabOrder':len(spec)},'visual':v}
 
         js(REPORT/f'definition/pages/{page}/visuals/{name}/visual.json',obj)
         spec.append(dict(Pagina=page,Visual=name,Titulo=title,Tipo=kind,X=x,Y=y,Ancho=w,Alto=h,Campos={k:[projection(f)['queryRef'] for f in v] for k,v in fields.items()}))
+    SLICER={'data':[{'properties':{'mode':literal("'Dropdown'")}}],'header':[{'properties':{'show':literal('false')}}]}
+    def card(units=None):
+        o={'categoryLabels':[{'properties':{'show':literal('false')}}]}
+        if units:o['labels']=[{'properties':{'labelDisplayUnits':literal(units)}}]
+        return o
     for pid,title in pages:
         js(REPORT/f'definition/pages/{pid}/page.json',{'$schema':sch('page','2.0.0'),'name':pid,'displayName':title,'displayOption':'FitToPage','width':1440,'height':900})
-        for i,(t,c) in enumerate([('DimFecha','Anio'),('DimTienda','Region'),('DimProducto','Categoria')]):visual(pid,'slicer'+str(i),c,'slicer',24+465*i,16,440,80,{'Values':[col(t,c)]})
+        for i,(t,c) in enumerate([('DimFecha','Anio'),('DimTienda','Region'),('DimProducto','Categoria')]):visual(pid,'slicer'+str(i),NAMES[c],'slicer',24+465*i,16,440,80,{'Values':[col(t,c)]},objects=SLICER,sync=c)
     pid=pages[0][0]
-    for i,n in enumerate(['Ventas totales','Utilidad bruta','Margen bruto porcentual','Numero de pedidos','Ticket promedio']):visual(pid,'kpi'+str(i),n,'card',24+i*280,112,265,125,{'Values':[measure(n)]})
-    visual(pid,'mensual','Ventas por mes','lineChart',24,260,900,290,{'Category':[col('DimFecha','AnioMes')],'Y':[measure('Ventas totales')]})
+    for i,n in enumerate(['Ventas totales','Utilidad bruta','Margen bruto porcentual','Numero de pedidos','Ticket promedio']):visual(pid,'kpi'+str(i),NAMES.get(n,n),'card',24+i*280,112,265,125,{'Values':[measure(n)]},objects=card('1D' if n in ['Numero de pedidos','Ticket promedio'] else None))
+    visual(pid,'mensual','Ventas por mes','lineChart',24,260,900,290,{'Category':[col('DimFecha','MesFecha')],'Y':[measure('Ventas totales')]})
     visual(pid,'anual','Comparación anual','clusteredColumnChart',948,260,468,290,{'Category':[col('DimFecha','Anio')],'Y':[measure('Ventas totales'),measure('Ventas anio anterior')]})
     visual(pid,'rentabilidad','Rentabilidad por año','tableEx',24,575,1392,290,{'Values':[col('DimFecha','Anio'),measure('Ventas totales'),measure('Costo total'),measure('Utilidad bruta'),measure('Crecimiento interanual')]})
     pid=pages[1][0]
-    visual(pid,'ranking','Ranking de productos','tableEx',24,115,690,360,{'Values':[col('DimProducto','Producto'),measure('Ventas totales'),measure('Ranking productos'),measure('Participacion producto')]})
-    visual(pid,'categoria','Ventas por categoría','clusteredBarChart',738,115,678,360,{'Category':[col('DimProducto','Categoria')],'Y':[measure('Ventas por categoria')]})
-    visual(pid,'bajo_margen','Productos menos rentables: ordenar por margen','tableEx',24,500,690,365,{'Values':[col('DimProducto','Producto'),measure('Utilidad bruta'),measure('Margen bruto porcentual')]})
+    visual(pid,'ranking','Productos más vendidos','tableEx',24,115,690,360,{'Values':[col('DimProducto','Producto'),measure('Ventas totales'),measure('Ranking productos'),measure('Participacion producto')]},sort=[(measure('Ventas totales'),'Descending')])
+    visual(pid,'categoria','Ventas por categoría','clusteredBarChart',738,115,678,360,{'Category':[col('DimProducto','Categoria')],'Y':[measure('Ventas por categoria')]},sort=[(measure('Ventas por categoria'),'Descending')])
+    visual(pid,'bajo_margen','Productos con menor margen','tableEx',24,500,690,365,{'Values':[col('DimProducto','Producto'),measure('Utilidad bruta'),measure('Margen bruto porcentual')]},sort=[(measure('Margen bruto porcentual'),'Ascending')])
     visual(pid,'descuentos','Descuento y margen por categoría','tableEx',738,500,678,365,{'Values':[col('DimProducto','Categoria'),measure('Descuento total'),measure('Descuento ponderado'),measure('Margen bruto porcentual')]})
     pid=pages[2][0]
-    for i,n in enumerate(['Clientes unicos','Frecuencia de compra','Ticket promedio']):visual(pid,'kpi'+str(i),n,'card',24+465*i,112,440,125,{'Values':[measure(n)]})
-    visual(pid,'rfm','Clientes por RFM fijo al 31/12/2025','clusteredBarChart',24,260,600,260,{'Category':[col('DimCliente','SegmentoRFM')],'Y':[measure('Clientes segmento')]})
-    visual(pid,'clientes','Clientes de mayor valor','tableEx',648,260,768,605,{'Values':[col('DimCliente','Cliente'),measure('Ventas totales'),measure('Recencia RFM'),measure('Frecuencia RFM'),measure('Monetario RFM'),measure('Segmento RFM')]})
-    visual(pid,'evolucion','Clientes compradores por mes','lineChart',24,545,600,320,{'Category':[col('DimFecha','AnioMes')],'Y':[measure('Clientes unicos')]})
+    for i,n in enumerate(['Clientes unicos','Frecuencia de compra','Ticket promedio']):visual(pid,'kpi'+str(i),NAMES.get(n,n),'card',24+465*i,112,440,125,{'Values':[measure(n)]},objects=card('1D'))
+    visual(pid,'rfm','Clientes por segmento RFM (al 31/12/2025)','clusteredBarChart',24,260,600,260,{'Category':[col('DimCliente','SegmentoRFM')],'Y':[measure('Clientes segmento')]},sort=[(measure('Clientes segmento'),'Descending')])
+    visual(pid,'clientes','Clientes de mayor valor','tableEx',648,260,768,605,{'Values':[col('DimCliente','Cliente'),measure('Ventas totales'),measure('Recencia RFM'),measure('Frecuencia RFM'),measure('Monetario RFM'),measure('Segmento RFM')]},sort=[(measure('Ventas totales'),'Descending')])
+    visual(pid,'evolucion','Clientes compradores por mes','lineChart',24,545,600,320,{'Category':[col('DimFecha','MesFecha')],'Y':[measure('Clientes unicos')]})
     pid=pages[3][0]
-    visual(pid,'region','Ventas por región de la tienda','clusteredBarChart',24,115,690,350,{'Category':[col('DimTienda','Region')],'Y':[measure('Ventas totales')]})
-    visual(pid,'zonas','Ventas y margen por zona','tableEx',738,115,678,350,{'Values':[col('DimTienda','Zona'),measure('Ventas totales'),measure('Margen bruto porcentual')]})
-    visual(pid,'temporal','Tendencia y comparación interanual','lineChart',24,490,690,375,{'Category':[col('DimFecha','AnioMes')],'Y':[measure('Ventas totales'),measure('Ventas anio anterior')]})
+    visual(pid,'region','Ventas por región de la tienda','clusteredBarChart',24,115,690,350,{'Category':[col('DimTienda','Region')],'Y':[measure('Ventas totales')]},sort=[(measure('Ventas totales'),'Descending')])
+    visual(pid,'zonas','Ventas y margen por zona','tableEx',738,115,678,350,{'Values':[col('DimTienda','Zona'),measure('Ventas totales'),measure('Margen bruto porcentual')]},sort=[(measure('Ventas totales'),'Descending')])
+    visual(pid,'temporal','Tendencia y comparación interanual','lineChart',24,490,690,375,{'Category':[col('DimFecha','MesFecha')],'Y':[measure('Ventas totales'),measure('Ventas anio anterior')]})
     visual(pid,'estacional','Estacionalidad por mes y año','clusteredColumnChart',738,490,678,375,{'Category':[col('DimFecha','Mes')],'Series':[col('DimFecha','Anio')],'Y':[measure('Ventas totales')]})
     js(OUT/'especificacion_visuales.json',spec)
     # Calendar alternative, same three complete years.

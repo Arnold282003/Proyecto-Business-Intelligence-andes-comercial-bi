@@ -151,8 +151,8 @@ table FactVentas
 		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
 		displayFolder: Indicadores
 
-	/// BLANK cuando no hay base comparable o su valor es cero.
-	measure 'Crecimiento interanual' = VAR Prev = [Ventas anio anterior] RETURN IF(NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))
+	/// BLANK cuando no hay base comparable, su valor es cero o hay varios años en contexto (fila Total).
+	measure 'Crecimiento interanual' = VAR Prev = [Ventas anio anterior] RETURN IF(HASONEVALUE(DimFecha[Anio]) && NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))
 		formatString: 0.00%
 		displayFolder: Indicadores
 

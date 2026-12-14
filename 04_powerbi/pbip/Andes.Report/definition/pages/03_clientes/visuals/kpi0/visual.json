@@ -27,11 +27,40 @@
                 }
               },
               "queryRef": "FactVentas.Clientes unicos",
-              "nativeQueryRef": "Clientes unicos"
+              "nativeQueryRef": "Clientes unicos",
+              "displayName": "Clientes únicos"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -47,7 +76,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Clientes unicos'"
+                  "Value": "'Clientes únicos'"
                 }
               }
             }

@@ -56,3 +56,9 @@ table DimFecha
 				    Clean = Table.TransformColumns(Typed,List.Transform(TextCols,each {_, Text.Trim, type text}))
 				in
 				    Clean
+
+	/// Primer día del mes, para ejes de fecha continuos.
+	column MesFecha = DATE(YEAR(DimFecha[Fecha]),MONTH(DimFecha[Fecha]),1)
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none

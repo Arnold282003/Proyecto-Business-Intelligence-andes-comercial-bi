@@ -23,11 +23,12 @@
                       "Entity": "DimFecha"
                     }
                   },
-                  "Property": "AnioMes"
+                  "Property": "MesFecha"
                 }
               },
-              "queryRef": "DimFecha.AnioMes",
-              "nativeQueryRef": "AnioMes"
+              "queryRef": "DimFecha.MesFecha",
+              "nativeQueryRef": "MesFecha",
+              "displayName": "Mes"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactVentas.Clientes unicos",
-              "nativeQueryRef": "Clientes unicos"
+              "nativeQueryRef": "Clientes unicos",
+              "displayName": "Clientes únicos"
             }
           ]
         }

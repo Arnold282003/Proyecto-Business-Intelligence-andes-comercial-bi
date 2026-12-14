@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimProducto.Categoria",
-              "nativeQueryRef": "Categoria"
+              "nativeQueryRef": "Categoria",
+              "displayName": "Categoría"
             }
           ]
         },
@@ -45,10 +46,29 @@
                 }
               },
               "queryRef": "FactVentas.Ventas por categoria",
-              "nativeQueryRef": "Ventas por categoria"
+              "nativeQueryRef": "Ventas por categoria",
+              "displayName": "Ventas"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactVentas"
+                  }
+                },
+                "Property": "Ventas por categoria"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {

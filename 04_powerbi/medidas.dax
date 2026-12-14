@@ -30,9 +30,9 @@ Unidades vendidas = SUM(FactVentas[Cantidad])
 // Formato: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
 Ventas anio anterior = CALCULATE([Ventas totales],SAMEPERIODLASTYEAR(DimFecha[Fecha]))
 
-// BLANK cuando no hay base comparable o su valor es cero.
+// BLANK cuando no hay base comparable, su valor es cero o hay varios años en contexto (fila Total).
 // Formato: 0.00%
-Crecimiento interanual = VAR Prev = [Ventas anio anterior] RETURN IF(NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))
+Crecimiento interanual = VAR Prev = [Ventas anio anterior] RETURN IF(HASONEVALUE(DimFecha[Anio]) && NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))
 
 // Acumulado hasta última fecha del contexto, reinicia en enero. Usar un año o eje AnioMes.
 // Formato: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00

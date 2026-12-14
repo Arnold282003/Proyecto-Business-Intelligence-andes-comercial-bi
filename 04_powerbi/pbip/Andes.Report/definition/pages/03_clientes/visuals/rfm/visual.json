@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimCliente.SegmentoRFM",
-              "nativeQueryRef": "SegmentoRFM"
+              "nativeQueryRef": "SegmentoRFM",
+              "displayName": "Segmento RFM"
             }
           ]
         },
@@ -45,10 +46,29 @@
                 }
               },
               "queryRef": "FactVentas.Clientes segmento",
-              "nativeQueryRef": "Clientes segmento"
+              "nativeQueryRef": "Clientes segmento",
+              "displayName": "Clientes"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactVentas"
+                  }
+                },
+                "Property": "Clientes segmento"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -65,7 +85,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Clientes por RFM fijo al 31/12/2025'"
+                  "Value": "'Clientes por segmento RFM (al 31/12/2025)'"
                 }
               }
             }

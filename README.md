@@ -4,11 +4,11 @@ Análisis de ventas, rentabilidad y clientes de Andes Comercial, una empresa fic
 
 ## Dashboard
 
-[Descargar dashboard de Power BI (Andes_Comercial_PowerBI.zip)](https://github.com/Arnold282003/Proyecto-Business-Intelligence-andes-comercial-bi/raw/main/04_powerbi/Andes_Comercial_PowerBI.zip)
+[Descargar Andes_Comercial.pbix](https://github.com/Arnold282003/Proyecto-Business-Intelligence-andes-comercial-bi/raw/main/04_powerbi/Andes_Comercial.pbix)
 
-Descomprime el ZIP, abre `Andes.pbip` con Power BI Desktop y pulsa **Actualizar**: los datos se cargan solos desde este repositorio. Si te pide credenciales, elige **Anónimo**. Más detalles en [instalacion_powerbi.md](05_documentacion/instalacion_powerbi.md).
+Se abre directamente con Power BI Desktop y ya trae los datos cargados.
 
-También hay una [versión web del dashboard](https://github.com/Arnold282003/Proyecto-Business-Intelligence-andes-comercial-bi/raw/main/04_powerbi/informe_interactivo.html) que se abre en cualquier navegador, con los mismos filtros de año, región y categoría.
+También está la [versión de proyecto de Power BI (ZIP)](https://github.com/Arnold282003/Proyecto-Business-Intelligence-andes-comercial-bi/raw/main/04_powerbi/Andes_Comercial_PowerBI.zip), que carga los datos desde este repositorio, y una [versión web del dashboard](https://github.com/Arnold282003/Proyecto-Business-Intelligence-andes-comercial-bi/raw/main/04_powerbi/informe_interactivo.html) que se abre en cualquier navegador. Más detalles en [instalacion_powerbi.md](05_documentacion/instalacion_powerbi.md).
 
 ![Resumen ejecutivo](05_documentacion/img/dashboard_1_resumen.jpg)
 

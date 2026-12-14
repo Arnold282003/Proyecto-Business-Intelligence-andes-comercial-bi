@@ -7,7 +7,7 @@ from referencing.jsonschema import DRAFT7
 ROOT=Path(__file__).resolve().parents[1];path=ROOT/'04_powerbi/schemas/registry.json';docs=json.loads(path.read_text())
 registry=Registry().with_resources((u,Resource.from_contents(d,default_specification=DRAFT7)) for u,d in docs.items())
 results=[]
-for p in sorted((ROOT/'04_powerbi/PBIP_CANDIDATO').rglob('*')):
+for p in sorted((ROOT/'04_powerbi/pbip').rglob('*')):
  if p.suffix not in ['.json','.pbip','.pbir']:continue
  d=json.loads(p.read_text());u=d.get('$schema')
  if not u:continue

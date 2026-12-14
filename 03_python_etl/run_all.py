@@ -1,4 +1,4 @@
-"""Regenera datos, candidato PBIP, pruebas, documentación y HTML. Solo Python estándar."""
+"""Regenera datos, proyecto PBIP, pruebas, documentación y HTML. Solo Python estándar."""
 from pathlib import Path
 import subprocess,sys
 root=Path(__file__).resolve().parents[1]

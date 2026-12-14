@@ -1,0 +1,251 @@
+table FactVentas
+
+	column DetalleID
+		dataType: int64
+		sourceColumn: DetalleID
+		summarizeBy: none
+
+	column PedidoID
+		dataType: int64
+		sourceColumn: PedidoID
+		summarizeBy: none
+
+	column ProductoID
+		dataType: int64
+		sourceColumn: ProductoID
+		summarizeBy: none
+
+	column Cantidad
+		dataType: int64
+		sourceColumn: Cantidad
+		summarizeBy: none
+
+	column PrecioUnitarioCent
+		dataType: int64
+		sourceColumn: PrecioUnitarioCent
+		summarizeBy: none
+		isHidden
+
+	column CostoUnitarioCent
+		dataType: int64
+		sourceColumn: CostoUnitarioCent
+		summarizeBy: none
+		isHidden
+
+	column DescuentoBps
+		dataType: int64
+		sourceColumn: DescuentoBps
+		summarizeBy: none
+
+	column VentaBrutaCent
+		dataType: int64
+		sourceColumn: VentaBrutaCent
+		summarizeBy: none
+		isHidden
+
+	column DescuentoCent
+		dataType: int64
+		sourceColumn: DescuentoCent
+		summarizeBy: none
+		isHidden
+
+	column VentaNetaCent
+		dataType: int64
+		sourceColumn: VentaNetaCent
+		summarizeBy: none
+		isHidden
+
+	column CostoTotalCent
+		dataType: int64
+		sourceColumn: CostoTotalCent
+		summarizeBy: none
+		isHidden
+
+	column IGVCent
+		dataType: int64
+		sourceColumn: IGVCent
+		summarizeBy: none
+		isHidden
+
+	column Fecha
+		dataType: dateTime
+		sourceColumn: Fecha
+		summarizeBy: none
+		formatString: yyyy-mm-dd
+
+	column ClienteID
+		dataType: int64
+		sourceColumn: ClienteID
+		summarizeBy: none
+
+	column TiendaID
+		dataType: int64
+		sourceColumn: TiendaID
+		summarizeBy: none
+
+	column VendedorID
+		dataType: int64
+		sourceColumn: VendedorID
+		summarizeBy: none
+
+	column Canal
+		dataType: string
+		sourceColumn: Canal
+		summarizeBy: none
+
+	column UtilidadCent
+		dataType: int64
+		sourceColumn: UtilidadCent
+		summarizeBy: none
+		isHidden
+
+	partition FactVentas = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(pRuta, [RelativePath="FactVentas.csv"]),[Delimiter=",", Columns=18, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source,[PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers,{{"DetalleID", Int64.Type}, {"PedidoID", Int64.Type}, {"ProductoID", Int64.Type}, {"Cantidad", Int64.Type}, {"PrecioUnitarioCent", Int64.Type}, {"CostoUnitarioCent", Int64.Type}, {"DescuentoBps", Int64.Type}, {"VentaBrutaCent", Int64.Type}, {"DescuentoCent", Int64.Type}, {"VentaNetaCent", Int64.Type}, {"CostoTotalCent", Int64.Type}, {"IGVCent", Int64.Type}, {"Fecha", type date}, {"ClienteID", Int64.Type}, {"TiendaID", Int64.Type}, {"VendedorID", Int64.Type}, {"Canal", type text}, {"UtilidadCent", Int64.Type}},"en-US"),
+				    TextCols = Table.ColumnsOfType(Typed,{type text}),
+				    Clean = Table.TransformColumns(Typed,List.Transform(TextCols,each {_, Text.Trim, type text}))
+				in
+				    Clean
+
+	/// Ventas netas de descuentos, sin IGV, en soles.
+	measure 'Ventas totales' = DIVIDE(SUM(FactVentas[VentaNetaCent]),100)
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// Costo histórico de las unidades vendidas.
+	measure 'Costo total' = DIVIDE(SUM(FactVentas[CostoTotalCent]),100)
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// No incluye gastos operativos ni impuestos sobre renta.
+	measure 'Utilidad bruta' = [Ventas totales]-[Costo total]
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// Margen ponderado por ventas. Nunca promediar porcentajes de filas.
+	measure 'Margen bruto porcentual' = DIVIDE([Utilidad bruta],[Ventas totales])
+		formatString: 0.00%
+		displayFolder: Indicadores
+
+	/// Pedidos con al menos una línea en el contexto. No es aditivo entre productos.
+	measure 'Numero de pedidos' = DISTINCTCOUNT(FactVentas[PedidoID])
+		formatString: #,0
+		displayFolder: Indicadores
+
+	/// Venta de líneas visibles por pedido visible; filtrado por categoría es ticket parcial.
+	measure 'Ticket promedio' = DIVIDE([Ventas totales],[Numero de pedidos])
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// Cantidad total de artículos.
+	measure 'Unidades vendidas' = SUM(FactVentas[Cantidad])
+		formatString: #,0
+		displayFolder: Indicadores
+
+	/// Mismo periodo calendario del año anterior. 2023 no tiene comparativo en este conjunto.
+	measure 'Ventas anio anterior' = CALCULATE([Ventas totales],SAMEPERIODLASTYEAR(DimFecha[Fecha]))
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// BLANK cuando no hay base comparable o su valor es cero.
+	measure 'Crecimiento interanual' = VAR Prev = [Ventas anio anterior] RETURN IF(NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))
+		formatString: 0.00%
+		displayFolder: Indicadores
+
+	/// Acumulado hasta última fecha del contexto, reinicia en enero. Usar un año o eje AnioMes.
+	measure 'Ventas YTD' = TOTALYTD([Ventas totales],DimFecha[Fecha])
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// Disponible con un único mes en contexto; sin total multimensual.
+	measure 'Ventas mes anterior' = IF(HASONEVALUE(DimFecha[AnioMes]),CALCULATE([Ventas totales],DATEADD(DimFecha[Fecha],-1,MONTH)))
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// Un único mes completo; comparar con mes completo previo. No usar slicer de días parciales.
+	measure 'Crecimiento mensual' = VAR Prev = [Ventas mes anterior] RETURN IF(NOT ISBLANK(Prev),DIVIDE([Ventas totales]-Prev,Prev))
+		formatString: 0.00%
+		displayFolder: Indicadores
+
+	/// Clientes compradores en el contexto, no total del maestro.
+	measure 'Clientes unicos' = DISTINCTCOUNT(FactVentas[ClienteID])
+		formatString: #,0
+		displayFolder: Indicadores
+
+	/// Pedidos por cliente comprador del periodo visible.
+	measure 'Frecuencia de compra' = DIVIDE([Numero de pedidos],[Clientes unicos])
+		formatString: 0.00
+		displayFolder: Indicadores
+
+	/// Colocar DimProducto[Categoria] en filas/eje. La relación hace la agrupación.
+	measure 'Ventas por categoria' = [Ventas totales]
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// Porcentaje de la selección externa de productos y categorías; mantiene fecha, tienda y cliente.
+	measure 'Participacion producto' = DIVIDE([Ventas totales],CALCULATE([Ventas totales],ALLSELECTED(DimProducto)))
+		formatString: 0.00%
+		displayFolder: Indicadores
+
+	/// Ranking denso dentro de la categoría/filtros externos visibles. Sin ranking en totales.
+	measure 'Ranking productos' = IF(ISINSCOPE(DimProducto[Producto]),RANKX(ALLSELECTED(DimProducto[ProductoID],DimProducto[Producto]),[Ventas totales],,DESC,Dense))
+		formatString: 0
+		displayFolder: Indicadores
+
+	/// Días desde última compra al 31/12/2025, histórico completo. -1 del archivo se muestra vacío.
+	measure 'Recencia RFM' = VAR R = SELECTEDVALUE(DimCliente[RecenciaDias]) RETURN IF(R>=0,R)
+		formatString: 0
+		displayFolder: RFM fijo
+
+	/// Pedidos de un cliente en 2023–2025, snapshot fijo.
+	measure 'Frecuencia RFM' = SELECTEDVALUE(DimCliente[FrecuenciaRFM])
+		formatString: 0
+		displayFolder: RFM fijo
+
+	/// Venta histórica de un cliente, snapshot fijo.
+	measure 'Monetario RFM' = DIVIDE(SELECTEDVALUE(DimCliente[MonetarioCent]),100)
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: RFM fijo
+
+	/// 1–5 por recencia, cero sin compras.
+	measure 'R score' = SELECTEDVALUE(DimCliente[RScore])
+		formatString: 0
+		displayFolder: RFM fijo
+
+	/// 1–5 por frecuencia, cero sin compras.
+	measure 'F score' = SELECTEDVALUE(DimCliente[FScore])
+		formatString: 0
+		displayFolder: RFM fijo
+
+	/// 1–5 por monetario, cero sin compras.
+	measure 'M score' = SELECTEDVALUE(DimCliente[MScore])
+		formatString: 0
+		displayFolder: RFM fijo
+
+	/// Etiqueta fija por cliente, sin etiqueta total.
+	measure 'Segmento RFM' = SELECTEDVALUE(DimCliente[SegmentoRFM])
+		displayFolder: RFM fijo
+
+	/// Cuenta clientes del maestro por segmento fijo, no cambia con fecha o tienda.
+	measure 'Clientes segmento' = COUNTROWS(DimCliente)
+		formatString: #,0
+		displayFolder: RFM fijo
+
+	/// Venta antes de descuentos, sin IGV.
+	measure 'Venta bruta' = DIVIDE(SUM(FactVentas[VentaBrutaCent]),100)
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// Descuento monetario redondeado por línea.
+	measure 'Descuento total' = DIVIDE(SUM(FactVentas[DescuentoCent]),100)
+		formatString: "S/ "#,0.00;("S/ "#,0.00);"S/ "0.00
+		displayFolder: Indicadores
+
+	/// Descuento efectivo ponderado por venta bruta.
+	measure 'Descuento ponderado' = DIVIDE([Descuento total],[Venta bruta])
+		formatString: 0.00%
+		displayFolder: Indicadores

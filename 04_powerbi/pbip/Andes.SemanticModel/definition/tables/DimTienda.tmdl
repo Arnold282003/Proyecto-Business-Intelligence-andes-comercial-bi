@@ -1,0 +1,53 @@
+table DimTienda
+
+	column TiendaID
+		dataType: int64
+		sourceColumn: TiendaID
+		summarizeBy: none
+
+	column Tienda
+		dataType: string
+		sourceColumn: Tienda
+		summarizeBy: none
+
+	column Region
+		dataType: string
+		sourceColumn: Region
+		summarizeBy: none
+
+	column Ciudad
+		dataType: string
+		sourceColumn: Ciudad
+		summarizeBy: none
+
+	column Zona
+		dataType: string
+		sourceColumn: Zona
+		summarizeBy: none
+
+	column Latitud
+		dataType: double
+		sourceColumn: Latitud
+		summarizeBy: none
+
+	column Longitud
+		dataType: double
+		sourceColumn: Longitud
+		summarizeBy: none
+
+	column Pais
+		dataType: string
+		sourceColumn: Pais
+		summarizeBy: none
+
+	partition DimTienda = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(pRuta, [RelativePath="DimTienda.csv"]),[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source,[PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers,{{"TiendaID", Int64.Type}, {"Tienda", type text}, {"Region", type text}, {"Ciudad", type text}, {"Zona", type text}, {"Latitud", type number}, {"Longitud", type number}, {"Pais", type text}},"en-US"),
+				    TextCols = Table.ColumnsOfType(Typed,{type text}),
+				    Clean = Table.TransformColumns(Typed,List.Transform(TextCols,each {_, Text.Trim, type text}))
+				in
+				    Clean

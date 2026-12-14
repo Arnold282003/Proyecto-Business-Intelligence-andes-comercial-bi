@@ -23,7 +23,7 @@ La distribución diaria tiene factores de mes, fin de semana y crecimiento de de
 
 ## Operación
 
-Cargas completas, no incrementales. CSV UTF-8, separador coma, punto decimal, fechas ISO. Python y SQL pueden ejecutarse offline. La primera instalación opcional de jsonschema requiere acceso a PyPI. Power BI usa rutas locales; no se entrega gateway. Para Service se necesitaría una fuente accesible y configuración de actualización. No hay RLS porque el caso se publica como datos sintéticos; antes de usar datos reales se debe diseñar seguridad, minimización y gobernanza.
+Cargas completas, no incrementales. CSV UTF-8, separador coma, punto decimal, fechas ISO. Python y SQL pueden ejecutarse offline. La primera instalación opcional de jsonschema requiere acceso a PyPI. Power BI lee los CSV estrella desde este repositorio en GitHub mediante el parámetro pRuta. Para Service se necesitaría una fuente accesible y configuración de actualización. No hay RLS porque el caso se publica como datos sintéticos; antes de usar datos reales se debe diseñar seguridad, minimización y gobernanza.
 
 ## Límites
 

@@ -1,0 +1,1 @@
+"https://raw.githubusercontent.com/Arnold282003/Proyecto-Business-Intelligence-andes-comercial-bi/main/01_datos/star/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

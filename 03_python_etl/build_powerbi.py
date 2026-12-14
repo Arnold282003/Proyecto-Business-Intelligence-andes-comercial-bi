@@ -1,7 +1,7 @@
-"""Genera definiciones PBIP/PBIR/TMDL candidatas. No ejecuta Power BI Desktop."""
+"""Genera las definiciones PBIP/PBIR/TMDL del dashboard de Power BI."""
 from pathlib import Path
 import csv,json,uuid
-ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'04_powerbi';PROJ=OUT/'PBIP_CANDIDATO';MODEL=PROJ/'Andes.SemanticModel';REPORT=PROJ/'Andes.Report'
+ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'04_powerbi';PROJ=OUT/'pbip';MODEL=PROJ/'Andes.SemanticModel';REPORT=PROJ/'Andes.Report'
 def put(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s,encoding='utf-8')
 def js(p,o):put(p,json.dumps(o,ensure_ascii=False,indent=2))
 MONEY='"S/ "#,0.00;("S/ "#,0.00);"S/ "0.00'
@@ -38,11 +38,11 @@ MEASURES=[
 def main():
     js(OUT/'medidas.json',[dict(nombre=n,dax=d,formato=f,explicacion=e) for n,d,f,e in MEASURES])
     put(OUT/'medidas.dax','\n\n'.join(f'// {e}\n// Formato: {f}\n{n} = {d}' for n,d,f,e in MEASURES))
-    put(MODEL/'definition/database.tmdl','database\n\tcompatibilityLevel: 1604\n')
+    put(MODEL/'definition/database.tmdl','database\n\tcompatibilityLevel: 1567\n\n')
     tables={p.stem:list(csv.DictReader(p.open(encoding='utf-8'))) for p in sorted((ROOT/'01_datos/star').glob('*.csv'))}
     put(MODEL/'definition/model.tmdl','model Model\n\tculture: es-PE\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\n'+''.join(f'ref table {n}\n' for n in tables))
-    js(MODEL/'definition.pbism',{'version':'4.0','settings':{}})
-    path='C:/BI_Peru/peru_bi/01_datos/star/'
+    js(MODEL/'definition.pbism',{'version':'4.2','settings':{}})
+    path='https://raw.githubusercontent.com/Arnold282003/Proyecto-Business-Intelligence-andes-comercial-bi/main/01_datos/star/'
     expr=f'"{path}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]'
     put(OUT/'powerquery/pRuta.m',expr)
     put(MODEL/'definition/expressions.tmdl','expression pRuta = '+expr+'\n')
@@ -65,7 +65,7 @@ def main():
             desc='Importe entero en céntimos de PEN' if col.endswith('Cent') else 'Clave de identificación sintética' if col.endswith('ID') else 'Fecha ISO calendario' if datecol else 'Descuento en puntos básicos (100 = 1%)' if col=='DescuentoBps' else 'Atributo de análisis: '+col
             dictrows.append(dict(Tabla=name,Campo=col,TipoPowerBI=datatype,TipoM=mtype,Nulos='No',Descripcion=desc,Ejemplo=s))
         m=f'''let
-    Source = Csv.Document(File.Contents(pRuta & "{name}.csv"),[Delimiter=",", Columns={len(rows[0])}, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Source = Csv.Document(Web.Contents(pRuta, [RelativePath="{name}.csv"]),[Delimiter=",", Columns={len(rows[0])}, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     Headers = Table.PromoteHeaders(Source,[PromoteAllScalars=true]),
     Typed = Table.TransformColumnTypes(Headers,{{{', '.join(pairs)}}},"en-US"),
     TextCols = Table.ColumnsOfType(Typed,{{type text}}),
@@ -89,9 +89,9 @@ in
     js(PROJ/'Andes.pbip',{'$schema':'https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json','version':'1.0','artifacts':[{'report':{'path':'Andes.Report'}}],'settings':{'enableAutoRecovery':True}})
     js(REPORT/'definition.pbir',{'$schema':'https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json','version':'4.0','datasetReference':{'byPath':{'path':'../Andes.SemanticModel'}}})
     def sch(kind,v):return f'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/{kind}/{v}/schema.json'
-    js(REPORT/'definition/version.json',{'$schema':sch('versionMetadata','1.0.0'),'version':'4.0.0'})
+    js(REPORT/'definition/version.json',{'$schema':sch('versionMetadata','1.0.0'),'version':'2.0.0'})
     # Theme import is manual to avoid claiming a Desktop-registered resource.
-    js(REPORT/'definition/report.json',{'$schema':sch('report','2.0.0'),'themeCollection':{}})
+    js(REPORT/'definition/report.json',{'$schema':sch('report','2.0.0'),'themeCollection':{'baseTheme':{'name':'CY24SU10','reportVersionAtImport':'5.61','type':'SharedResources'},'customTheme':{'name':'AndesTema','reportVersionAtImport':'5.61','type':'RegisteredResources'}},'settings':{'useStylableVisualContainerHeader':True,'exportDataMode':'AllowSummarized','defaultDrillFilterOtherVisuals':True},'resourcePackages':[{'name':'SharedResources','type':'SharedResources','items':[{'name':'CY24SU10','path':'BaseThemes/CY24SU10.json','type':'BaseTheme'}]},{'name':'RegisteredResources','type':'RegisteredResources','items':[{'name':'AndesTema','path':'AndesTema.json','type':'CustomTheme'}]}]})
     js(OUT/'tema_andes.json',{'name':'Andes Comercial','dataColors':['#087F8C','#16324F','#F2B134','#7B6D8D','#DB5461','#68B0AB'],'background':'#F4F7FA','foreground':'#16324F','tableAccent':'#087F8C','textClasses':{'title':{'fontFace':'Segoe UI','fontSize':14},'label':{'fontFace':'Segoe UI','fontSize':11},'callout':{'fontFace':'Segoe UI','fontSize':28}}})
     def col(t,p):return {'Column':{'Expression':{'SourceRef':{'Entity':t}},'Property':p}}
     def measure(p):return {'Measure':{'Expression':{'SourceRef':{'Entity':'FactVentas'}},'Property':p}}
@@ -145,5 +145,5 @@ in
     Tri = Table.AddColumn(Orden,"Trimestre",each Date.QuarterOfYear([Fecha]),Int64.Type),
     Dia = Table.AddColumn(Tri,"DiaSemana",each Date.DayOfWeek([Fecha],Day.Monday)+1,Int64.Type)
 in Dia''')
-    print('PBIP candidato:',len(spec),'visuales;',len(MEASURES),'medidas')
+    print('PBIP:',len(spec),'visuales;',len(MEASURES),'medidas')
 if __name__=='__main__':main()

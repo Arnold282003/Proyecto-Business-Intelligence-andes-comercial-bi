@@ -1,4 +1,4 @@
-"""Caso académico, datos sintéticos. Python >=3.10; solo biblioteca estándar.
+"""Datos sintéticos. Python >=3.10; solo biblioteca estándar.
 Ejecutar desde cualquier directorio: python 03_python_etl/pipeline.py
 """
 from pathlib import Path

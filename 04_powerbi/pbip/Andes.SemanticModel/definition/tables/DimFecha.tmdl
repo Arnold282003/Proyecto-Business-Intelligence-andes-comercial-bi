@@ -1,0 +1,58 @@
+table DimFecha
+	dataCategory: Time
+
+	column Fecha
+		dataType: dateTime
+		sourceColumn: Fecha
+		summarizeBy: none
+		isKey
+		formatString: yyyy-mm-dd
+
+	column Anio
+		dataType: int64
+		sourceColumn: Anio
+		summarizeBy: none
+
+	column MesNumero
+		dataType: int64
+		sourceColumn: MesNumero
+		summarizeBy: none
+
+	column Mes
+		dataType: string
+		sourceColumn: Mes
+		summarizeBy: none
+		sortByColumn: MesNumero
+
+	column AnioMes
+		dataType: string
+		sourceColumn: AnioMes
+		summarizeBy: none
+		sortByColumn: AnioMesOrden
+
+	column AnioMesOrden
+		dataType: int64
+		sourceColumn: AnioMesOrden
+		summarizeBy: none
+
+	column Trimestre
+		dataType: int64
+		sourceColumn: Trimestre
+		summarizeBy: none
+
+	column DiaSemana
+		dataType: int64
+		sourceColumn: DiaSemana
+		summarizeBy: none
+
+	partition DimFecha = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(pRuta, [RelativePath="DimFecha.csv"]),[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source,[PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers,{{"Fecha", type date}, {"Anio", Int64.Type}, {"MesNumero", Int64.Type}, {"Mes", type text}, {"AnioMes", type text}, {"AnioMesOrden", Int64.Type}, {"Trimestre", Int64.Type}, {"DiaSemana", Int64.Type}},"en-US"),
+				    TextCols = Table.ColumnsOfType(Typed,{type text}),
+				    Clean = Table.TransformColumns(Typed,List.Transform(TextCols,each {_, Text.Trim, type text}))
+				in
+				    Clean

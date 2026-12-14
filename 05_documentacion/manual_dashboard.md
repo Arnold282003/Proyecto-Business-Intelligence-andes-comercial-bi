@@ -13,7 +13,7 @@ Seleccionar año, región o categoría reduce el contexto. Ctrl permite selecci�
 
 ## Plano exacto de visuales
 
-Coordenadas en píxeles del lienzo 1440×900. Cada fila corresponde a un JSON del candidato. Para construcción manual, X/Y y ancho/alto se establecen en Formato > General > Propiedades.
+Coordenadas en píxeles del lienzo 1440×900. Cada fila corresponde a un JSON del proyecto. Para construcción manual, X/Y y ancho/alto se establecen en Formato > General > Propiedades.
 
 | Página | Título / tipo | X,Y / Ancho×Alto | Campos por rol |
 | --- | --- | --- | --- |
@@ -35,22 +35,22 @@ Coordenadas en píxeles del lienzo 1440×900. Cada fila corresponde a un JSON de
 | 01_resumen | Numero de pedidos / card | 864,112 / 265×125 | Values: FactVentas.Numero de pedidos |
 | 01_resumen | Ticket promedio / card | 1144,112 / 265×125 | Values: FactVentas.Ticket promedio |
 | 01_resumen | Ventas por mes / lineChart | 24,260 / 900×290 | Category: DimFecha.AnioMes; Y: FactVentas.Ventas totales |
-| 01_resumen | Comparación anual / clusteredColumnChart | 948,260 / 468×290 | Category: DimFecha.Anio; Y: FactVentas.Ventas totales, FactVentas.Ventas anio anterior |
-| 01_resumen | Rentabilidad por año / tableEx | 24,575 / 1392×290 | Values: DimFecha.Anio, FactVentas.Ventas totales, FactVentas.Costo total, FactVentas.Utilidad bruta, FactVentas.Crecimiento interanual |
+| 01_resumen | ComparaciÃ³n anual / clusteredColumnChart | 948,260 / 468×290 | Category: DimFecha.Anio; Y: FactVentas.Ventas totales, FactVentas.Ventas anio anterior |
+| 01_resumen | Rentabilidad por aÃ±o / tableEx | 24,575 / 1392×290 | Values: DimFecha.Anio, FactVentas.Ventas totales, FactVentas.Costo total, FactVentas.Utilidad bruta, FactVentas.Crecimiento interanual |
 | 02_productos | Ranking de productos / tableEx | 24,115 / 690×360 | Values: DimProducto.Producto, FactVentas.Ventas totales, FactVentas.Ranking productos, FactVentas.Participacion producto |
-| 02_productos | Ventas por categoría / clusteredBarChart | 738,115 / 678×360 | Category: DimProducto.Categoria; Y: FactVentas.Ventas por categoria |
+| 02_productos | Ventas por categorÃ­a / clusteredBarChart | 738,115 / 678×360 | Category: DimProducto.Categoria; Y: FactVentas.Ventas por categoria |
 | 02_productos | Productos menos rentables: ordenar por margen / tableEx | 24,500 / 690×365 | Values: DimProducto.Producto, FactVentas.Utilidad bruta, FactVentas.Margen bruto porcentual |
-| 02_productos | Descuento y margen por categoría / tableEx | 738,500 / 678×365 | Values: DimProducto.Categoria, FactVentas.Descuento total, FactVentas.Descuento ponderado, FactVentas.Margen bruto porcentual |
+| 02_productos | Descuento y margen por categorÃ­a / tableEx | 738,500 / 678×365 | Values: DimProducto.Categoria, FactVentas.Descuento total, FactVentas.Descuento ponderado, FactVentas.Margen bruto porcentual |
 | 03_clientes | Clientes unicos / card | 24,112 / 440×125 | Values: FactVentas.Clientes unicos |
 | 03_clientes | Frecuencia de compra / card | 489,112 / 440×125 | Values: FactVentas.Frecuencia de compra |
 | 03_clientes | Ticket promedio / card | 954,112 / 440×125 | Values: FactVentas.Ticket promedio |
 | 03_clientes | Clientes por RFM fijo al 31/12/2025 / clusteredBarChart | 24,260 / 600×260 | Category: DimCliente.SegmentoRFM; Y: FactVentas.Clientes segmento |
 | 03_clientes | Clientes de mayor valor / tableEx | 648,260 / 768×605 | Values: DimCliente.Cliente, FactVentas.Ventas totales, FactVentas.Recencia RFM, FactVentas.Frecuencia RFM, FactVentas.Monetario RFM, FactVentas.Segmento RFM |
 | 03_clientes | Clientes compradores por mes / lineChart | 24,545 / 600×320 | Category: DimFecha.AnioMes; Y: FactVentas.Clientes unicos |
-| 04_geografia | Ventas por región de la tienda / clusteredBarChart | 24,115 / 690×350 | Category: DimTienda.Region; Y: FactVentas.Ventas totales |
+| 04_geografia | Ventas por regiÃ³n de la tienda / clusteredBarChart | 24,115 / 690×350 | Category: DimTienda.Region; Y: FactVentas.Ventas totales |
 | 04_geografia | Ventas y margen por zona / tableEx | 738,115 / 678×350 | Values: DimTienda.Zona, FactVentas.Ventas totales, FactVentas.Margen bruto porcentual |
-| 04_geografia | Tendencia y comparación interanual / lineChart | 24,490 / 690×375 | Category: DimFecha.AnioMes; Y: FactVentas.Ventas totales, FactVentas.Ventas anio anterior |
-| 04_geografia | Estacionalidad por mes y año / clusteredColumnChart | 738,490 / 678×375 | Category: DimFecha.Mes; Series: DimFecha.Anio; Y: FactVentas.Ventas totales |
+| 04_geografia | Tendencia y comparaciÃ³n interanual / lineChart | 24,490 / 690×375 | Category: DimFecha.AnioMes; Y: FactVentas.Ventas totales, FactVentas.Ventas anio anterior |
+| 04_geografia | Estacionalidad por mes y aÃ±o / clusteredColumnChart | 738,490 / 678×375 | Category: DimFecha.Mes; Series: DimFecha.Anio; Y: FactVentas.Ventas totales |
 
 ## Formatos y filtros
 

@@ -1,0 +1,14 @@
+model Model
+	culture: es-PE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+ref table DimCliente
+ref table DimFecha
+ref table DimProducto
+ref table DimTienda
+ref table DimVendedor
+ref table FactVentas

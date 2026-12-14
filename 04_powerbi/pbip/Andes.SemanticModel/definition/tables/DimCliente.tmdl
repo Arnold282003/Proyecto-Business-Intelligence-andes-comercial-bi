@@ -1,0 +1,74 @@
+table DimCliente
+
+	column ClienteID
+		dataType: int64
+		sourceColumn: ClienteID
+		summarizeBy: none
+
+	column Cliente
+		dataType: string
+		sourceColumn: Cliente
+		summarizeBy: none
+
+	column Region
+		dataType: string
+		sourceColumn: Region
+		summarizeBy: none
+
+	column FechaAlta
+		dataType: dateTime
+		sourceColumn: FechaAlta
+		summarizeBy: none
+		formatString: yyyy-mm-dd
+
+	column TipoCliente
+		dataType: string
+		sourceColumn: TipoCliente
+		summarizeBy: none
+
+	column RecenciaDias
+		dataType: int64
+		sourceColumn: RecenciaDias
+		summarizeBy: none
+
+	column FrecuenciaRFM
+		dataType: int64
+		sourceColumn: FrecuenciaRFM
+		summarizeBy: none
+
+	column MonetarioCent
+		dataType: int64
+		sourceColumn: MonetarioCent
+		summarizeBy: none
+
+	column RScore
+		dataType: int64
+		sourceColumn: RScore
+		summarizeBy: none
+
+	column FScore
+		dataType: int64
+		sourceColumn: FScore
+		summarizeBy: none
+
+	column MScore
+		dataType: int64
+		sourceColumn: MScore
+		summarizeBy: none
+
+	column SegmentoRFM
+		dataType: string
+		sourceColumn: SegmentoRFM
+		summarizeBy: none
+
+	partition DimCliente = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(pRuta, [RelativePath="DimCliente.csv"]),[Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source,[PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers,{{"ClienteID", Int64.Type}, {"Cliente", type text}, {"Region", type text}, {"FechaAlta", type date}, {"TipoCliente", type text}, {"RecenciaDias", Int64.Type}, {"FrecuenciaRFM", Int64.Type}, {"MonetarioCent", Int64.Type}, {"RScore", Int64.Type}, {"FScore", Int64.Type}, {"MScore", Int64.Type}, {"SegmentoRFM", type text}},"en-US"),
+				    TextCols = Table.ColumnsOfType(Typed,{type text}),
+				    Clean = Table.TransformColumns(Typed,List.Transform(TextCols,each {_, Text.Trim, type text}))
+				in
+				    Clean

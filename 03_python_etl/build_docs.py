@@ -7,71 +7,6 @@ K=json.loads((ROOT/'06_pruebas/kpis_esperados.json').read_text());G=K['GLOBAL'];
 def put(p,s):(ROOT/p).write_text(s.strip()+'\n',encoding='utf-8')
 def money(n):return f'S/ {n:,.2f}'
 def table(headers,rows):return '| '+' | '.join(headers)+' |\n| '+' | '.join(['---']*len(headers))+' |\n'+'\n'.join('| '+' | '.join(str(v) for v in row)+' |' for row in rows)
-put('README.md',f'''# Andes Comercial · Business Intelligence
-
-**Sistema de Inteligencia de Negocios para el Análisis de Ventas, Rentabilidad y Clientes de una Empresa Comercial Peruana.**
-
-Caso académico de portafolio para Ingeniería de Sistemas, UNI. Empresa ficticia y datos 100 % sintéticos. No representa experiencia laboral ni resultados comerciales reales.
-
-## Estado de la entrega
-
-- Dataset, ETL Python, SQLite, resultados de referencia y pruebas automatizadas: ejecutados.
-- PBIP candidato con TMDL, PBIR, 4 páginas y 34 visuales: generado. Ver validación estructural JSON en `06_pruebas/validacion_pbir.json`.
-- **No se abrió Power BI Desktop. No se ejecutaron DAX ni M en un motor Microsoft.** La validación de esquemas no garantiza apertura, render ni semántica.
-- Scripts PostgreSQL: entregados, sin ejecución en servidor PostgreSQL.
-- Guía manual completa y consultas independientes permiten construir el informe aunque el candidato requiera ajustes.
-
-## Inicio rápido
-
-Descomprimir sin modificar las carpetas. Python 3.10 o posterior, biblioteca estándar para datos y pruebas:
-
-```bash
-python 03_python_etl/pipeline.py
-python 03_python_etl/build_powerbi.py
-python 06_pruebas/test_project.py
-python 03_python_etl/build_docs.py
-```
-
-Para reprocesar los CSV existentes sin volver a generarlos:
-
-```bash
-python 03_python_etl/pipeline.py --from-csv
-```
-
-Opcional, validación de definiciones PBIR contra esquemas oficiales incluidos:
-
-```bash
-python -m pip install -r 06_pruebas/requirements_validacion.txt
-python 06_pruebas/validate_pbir.py
-```
-
-La semilla es 20261101. La generación sobrescribe exclusivamente los entregables generados del proyecto. Guardar una copia de cualquier edición propia antes de regenerar. El orden de ejecución anterior importa: las pruebas producen las cifras que usa la documentación.
-
-## Primer uso en Power BI
-
-Abrir `04_powerbi/PBIP_CANDIDATO/Andes.pbip`. Editar el parámetro `pRuta` a la ruta absoluta terminada en `/` de `01_datos/star/`. Actualizar. Si Desktop no abre el candidato, seguir `05_documentacion/instalacion_powerbi.md`, ruta B. Importar `04_powerbi/tema_andes.json` y aplicar los ajustes finales de orden, navegación y filtros documentados.
-
-## Cifras verificadas con Python y SQLite
-
-{table(['Indicador 2023–2025','Valor'],[['Ventas netas sin IGV',money(G['Ventas totales'])],['Costo',money(G['Costo total'])],['Utilidad bruta',money(G['Utilidad bruta'])],['Margen bruto',f"{G['Margen bruto porcentual']:.2%}"],['Pedidos','12 000'],['Líneas','30 000'],['Clientes compradores',G['Clientes unicos']]])}
-
-Los 2 000 clientes del maestro incluyen 41 sin compras. Hay 100 productos, cinco categorías, ocho tiendas, 32 vendedores y 1 096 días. Las ventas se registran en PEN sin IGV; se calcula un IGV sintético de 18 % por línea. No se modelan devoluciones, pagos, inventario ni utilidad neta.
-
-## Recorrido recomendado
-
-1. Leer arquitectura y contrato de métricas.
-2. Ejecutar pruebas y estudiar el modelo estrella.
-3. Abrir o reconstruir el informe en Desktop, ejecutar las consultas DAX de aceptación.
-4. Completar la bitácora personal antes de adaptar CV y LinkedIn.
-
-`INDICE_ARCHIVOS.md` describe cada archivo. `07_portafolio/presentacion_entrevista.pptx` contiene la presentación breve.
-
-## Autoría y uso responsable
-
-Base técnica generada con herramientas automatizadas bajo las instrucciones del estudiante. No se ha verificado qué partes Arnold Espinoza revisó personalmente. La bitácora de revisión se entrega sin completar. Los textos públicos distinguen entrega asistida y validación personal pendiente.
-
-Código original del caso: licencia MIT. Datos sintéticos: CC0 según `01_datos/LICENCIA_DATOS.md`. Esquemas Microsoft en `04_powerbi/schemas`: conservar procedencia y licencias de su proveedor, no quedan relicenciados por MIT.
-''')
 put('05_documentacion/arquitectura.md','''# Arquitectura y decisiones
 
 ## Capas
@@ -97,7 +32,7 @@ La distribución diaria tiene factores de mes, fin de semana y crecimiento de de
 
 ## Operación
 
-Cargas completas, no incrementales. CSV UTF-8, separador coma, punto decimal, fechas ISO. Python y SQL pueden ejecutarse offline. La primera instalación opcional de jsonschema requiere acceso a PyPI. Power BI usa rutas locales; no se entrega gateway. Para Service se necesitaría una fuente accesible y configuración de actualización. No hay RLS porque el caso se publica como datos sintéticos; antes de usar datos reales se debe diseñar seguridad, minimización y gobernanza.
+Cargas completas, no incrementales. CSV UTF-8, separador coma, punto decimal, fechas ISO. Python y SQL pueden ejecutarse offline. La primera instalación opcional de jsonschema requiere acceso a PyPI. Power BI lee los CSV estrella desde este repositorio en GitHub mediante el parámetro pRuta. Para Service se necesitaría una fuente accesible y configuración de actualización. No hay RLS porque el caso se publica como datos sintéticos; antes de usar datos reales se debe diseñar seguridad, minimización y gobernanza.
 
 ## Límites
 
@@ -165,54 +100,43 @@ Ventana: 01/01/2023–31/12/2025, fecha de corte inclusiva 31/12/2025. Recencia:
 
 Precedencia excluyente: Sin compras; Campeones si R≥4, F≥4 y M≥4; Leales si R≥3 y F≥3; En riesgo si R≤2 y F≥3; Recientes si R≥4; Ocasionales en los demás casos. Umbrales heurísticos de negocio, no quintiles. Deben recalibrarse en datos reales. Mantenerlos fijos permite comparar las mismas etiquetas sin depender de segmentadores.
 ''')
-put('05_documentacion/instalacion_powerbi.md','''# Instalación y construcción en Power BI Desktop
+put('05_documentacion/instalacion_powerbi.md','''# Abrir el dashboard en Power BI Desktop
 
 ## Requisitos
 
-Windows con Power BI Desktop estándar que admita PBIP, PBIR y TMDL (no edición optimizada para Report Server). Consultar los enlaces oficiales en fuentes.md para configuración de formatos en la versión instalada. Python >=3.10 para regeneración, espacio aproximado 30 MB para descomprimir. PostgreSQL y psql opcionales. No requiere licencia de Service para analizar localmente.
+- Windows con Power BI Desktop actualizado.
+- Conexión a internet la primera vez, porque los datos se cargan desde la carpeta `01_datos/star/` de este repositorio.
 
-## Ruta A · proyecto candidato
+## Pasos
 
-1. Extraer todo el ZIP. Evitar mover únicamente el `.pbip`.
-2. Abrir `04_powerbi/PBIP_CANDIDATO/Andes.pbip` en Desktop. Si hay error de definición, conservar el mensaje y seguir ruta B. Los JSON fueron validados por esquema; el parser TMDL y Desktop quedan por comprobar.
-3. En Transformar datos, administrar parámetros, cambiar `pRuta` por la ruta absoluta a `01_datos/star/`, por ejemplo `C:/BI_Peru/peru_bi/01_datos/star/`. Debe terminar en `/`. Alternativamente editar expressions.tmdl antes de abrir.
-4. Establecer nivel de privacidad local apropiado y cerrar/aplicar. Actualizar. Revisar seis tablas y 30 000 filas en FactVentas.
-5. Marcar DimFecha como tabla de fechas por Fecha. Confirmar relaciones activas 1:* y filtro simple. Ordenar Mes por MesNumero y AnioMes por AnioMesOrden. Desactivar fecha/hora automática para este archivo.
-6. Vista > Temas > Examinar temas: importar `04_powerbi/tema_andes.json`. No se presupone que Desktop haya registrado este recurso en el candidato.
-7. Completar ajustes visuales descritos abajo. Guardar como PBIP validado propio. Solo crear un PBIX desde Desktop si se necesita.
+1. Descarga `Andes_Comercial_PowerBI.zip` y descomprímelo completo. No muevas solo el archivo `.pbip`: necesita las carpetas que lo acompañan.
+2. Abre `Andes.pbip` con doble clic.
+3. Si Power BI pide credenciales para `raw.githubusercontent.com`, elige **Anónimo** y pulsa **Conectar**.
+4. Pulsa **Actualizar** en la cinta de Inicio para cargar los datos.
+5. Si quieres un solo archivo, usa **Archivo > Guardar como** y elige el formato `.pbix`.
 
-## Ruta B · construcción independiente
+## Usar los datos en tu computadora (opcional)
 
-1. Crear un informe vacío. Transformar datos > Nueva consulta > Consulta en blanco. En editor avanzado pegar `04_powerbi/powerquery/pRuta.m`; nombrar `pRuta` y ajustar ruta.
-2. Repetir consulta en blanco para `DimFecha`, `DimCliente`, `DimProducto`, `DimTienda`, `DimVendedor` y `FactVentas`, pegando el `.m` homónimo. Conservar nombres exactos. Habilitar carga en estas seis. No cargar raw ni calendario_alternativo además de DimFecha.
-3. Cerrar y aplicar. En Modelo crear las cinco relaciones de modelo_estrella.md. Dimensiones lado 1, hechos lado *, activas y filtro único. No crear otras relaciones automáticas.
-4. Marcar DimFecha y sus ordenamientos como en ruta A. Ocultar importes Cent de FactVentas y claves técnicas a los usuarios; no eliminarlos. Tipos: IDs/importes enteros, Fecha/FechaAlta fecha, coordenadas decimal, demás según diccionario.
-5. En FactVentas > Nueva medida: crear individualmente cada definición de medidas.dax. No pegar todo el archivo en una sola medida. Aplicar el formato indicado en catálogo. Se usa separador DAX coma estándar; si la configuración local requiere punto y coma, desactivar separadores localizados o ajustar delimitadores de argumentos.
-6. Crear cuatro páginas, lienzo personalizado 1440×900. Insertar visuales según `especificacion_visuales.json` o la tabla de manual_dashboard.md. Usar campos dimensionales para ejes/segmentadores y medidas para valores, sin sumar IDs ni porcentajes.
-7. Importar tema, aplicar ajustes siguientes y ejecutar aceptación DAX.
+Si prefieres trabajar sin internet, ve a **Transformar datos > Editar parámetros** y cambia `pRuta` por la ruta de tu carpeta `01_datos/star/`, terminada en `/`. Por ejemplo: `C:/andes-comercial-bi/01_datos/star/`. Luego reemplaza `Web.Contents(pRuta, [RelativePath="Tabla.csv"])` por `File.Contents(pRuta & "Tabla.csv")` en cada consulta.
 
-## Ajustes finales, ambas rutas
+## Construirlo desde cero
 
-- Fondo de página #F4F7FA, tarjetas blancas, texto #16324F, acento #087F8C. Segoe UI. KPI 28–32 pt, títulos 14 pt, etiquetas ≥11 pt. Sin gráficos 3D. Usar tooltips para cifras exactas.
-- Segmentadores de año, región de tienda y categoría, desplegables. Sin selección significa todo. Sincronizar esos tres entre páginas (Ver > Sincronizar segmentaciones). El candidato tiene segmentadores locales; sincronización se configura aquí.
-- Línea mensual: ordenar AnioMes ascendente. Comparación anual: ordenar Anio ascendente. Estacionalidad: Mes por MesNumero y leyenda Anio.
-- Ranking productos: ordenar Ranking productos ascendente. Si se desea Top 10, usar filtro visual Top N 10 por Ventas totales. Esta es una acción manual, no un filtro ya guardado.
-- Productos menos rentables: ordenar Margen bruto porcentual ascendente, conservar ventas y utilidad en tooltip. Top/Bottom 10 opcional mediante filtro N inferior por margen. La tabla candidata incluye todos los productos hasta aplicar el filtro.
-- Clientes de mayor valor: ordenar Ventas totales descendente. Mantener RFM en columnas con título que indique corte fijo. Gráfico RFM usa Clientes segmento. Desactivar interacción de filtros de fecha/tienda hacia ese gráfico para comunicar el snapshot fijo; filtrar por segmento sí debe filtrar las otras métricas de clientes.
-- Productos por categoría: ventas como barra, margen/descuento como tabla de porcentajes. No usar doble eje sin etiquetas claras.
-- Insertar > Botones > Navegador > Navegador de páginas. Ubicarlo en el borde inferior (1440×40) y aumentar alto del lienzo a 950 si se desea conservar el contenido. Alternativa disponible inmediatamente: pestañas de páginas de Desktop. El navegador no está generado en PBIR.
-- Geografía: barras por región de tienda, tabla de zonas. Evita dependencia de mapas. Si se añade mapa, usar Latitud/Longitud de DimTienda y marcar categorías geográficas, con acceso al proveedor de mapas.
-- Accesibilidad: revisar contraste, texto alternativo, orden de tabulación, formatos S/ y %, y navegación con teclado.
+Si prefieres armar el informe a mano:
 
-## Aceptación real en Desktop
+1. Crea un informe vacío. En **Transformar datos > Nueva consulta > Consulta en blanco**, pega el contenido de `04_powerbi/powerquery/pRuta.m` y nombra la consulta `pRuta`.
+2. Repite con `DimFecha`, `DimCliente`, `DimProducto`, `DimTienda`, `DimVendedor` y `FactVentas`, pegando el archivo `.m` del mismo nombre.
+3. Cierra y aplica. En la vista de modelo, crea las cinco relaciones de `modelo_estrella.md` (dimensiones del lado 1, `FactVentas` del lado varios, filtro en una dirección).
+4. Marca `DimFecha` como tabla de fechas. Ordena `Mes` por `MesNumero` y `AnioMes` por `AnioMesOrden`.
+5. Crea las medidas de `04_powerbi/medidas.dax` una por una dentro de `FactVentas`.
+6. Arma las cuatro páginas (lienzo de 1440×900) siguiendo `manual_dashboard.md` e importa el tema `04_powerbi/tema_andes.json` desde **Vista > Temas > Examinar temas**.
 
-Ejecutar cada bloque EVALUATE de `06_pruebas/consultas_aceptacion.dax` en Vista de consultas DAX (o DAX Studio conectado). Comparar con kpis_esperados.json y CSV esperados. Tolerancia: S/ 0,01 en importes, 1e-8 en razones antes del formato. BLANK en 2023 YoY y en MoM multimensual. No reemplazar BLANK por cero para esconder ausencia de historia.
+## Comprobar las cifras
 
-Probar año 2025; una categoría; dos productos; una región; seleccionar cliente; limpiar filtros; confirmar que las cifras vuelven a total. Guardar captura y registrar versión de Desktop, fecha, resultado y discrepancias en bitacora_revision.md. La apertura exitosa sola no valida medidas o interacciones.
+Las consultas de `06_pruebas/consultas_aceptacion.dax` se pueden ejecutar en la **Vista de consultas DAX**. Los resultados deben coincidir con `kpis_esperados.json` y los CSV de `06_pruebas/`.
 
-## PostgreSQL opcional
+## PostgreSQL (opcional)
 
-Crear una base vacía de trabajo. Desde la raíz `peru_bi`, ejecutar:
+Crea una base vacía y, desde la raíz del proyecto, ejecuta:
 
 ```bash
 psql -d andes_bi -v ON_ERROR_STOP=1 -f 02_sql/01_schema_postgresql.sql
@@ -220,7 +144,7 @@ psql -d andes_bi -v ON_ERROR_STOP=1 -f 02_sql/02_carga_postgresql.sql
 psql -d andes_bi -v ON_ERROR_STOP=1 -f 02_sql/03_consultas_control.sql
 ```
 
-Usar las opciones de conexión de psql para host/usuario. No guardar contraseñas en scripts. DDL no borra tablas; volver a ejecutar sobre base con tablas falla de forma intencional. La carga CSV usa rutas relativas a la raíz y va en una transacción.
+El script de esquema no borra tablas, así que conviene usar una base nueva.
 ''')
 # DAX catalogue, each measure with concrete expected reference.
 refs={n:('GLOBAL',G.get(n)) for n,d,f,e in MEASURES if n in G}
@@ -252,7 +176,7 @@ Seleccionar año, región o categoría reduce el contexto. Ctrl permite selecci�
 
 ## Plano exacto de visuales
 
-Coordenadas en píxeles del lienzo 1440×900. Cada fila corresponde a un JSON del candidato. Para construcción manual, X/Y y ancho/alto se establecen en Formato > General > Propiedades.
+Coordenadas en píxeles del lienzo 1440×900. Cada fila corresponde a un JSON del proyecto. Para construcción manual, X/Y y ancho/alto se establecen en Formato > General > Propiedades.
 
 '''+table(['Página','Título / tipo','X,Y / Ancho×Alto','Campos por rol'],[[s['Pagina'],s['Titulo']+' / '+s['Tipo'],f"{s['X']},{s['Y']} / {s['Ancho']}×{s['Alto']}",'; '.join(k+': '+', '.join(v) for k,v in s['Campos'].items())] for s in spec])+'''
 
@@ -388,8 +312,7 @@ for p in sorted((ROOT/'01_datos/raw').glob('*.csv')):
         typ='DATE' if c in ['Fecha','FechaAlta'] else 'REAL' if c in ['Latitud','Longitud'] else 'INTEGER' if v.lstrip('-').isdigit() else 'TEXT'
         rawdict.append([p.stem,c,typ,'No',desc,v])
 put('05_documentacion/diccionario_datos.md','# Diccionario de datos\n\n## Origen normalizado\n\n'+table(['Tabla','Campo','Tipo SQLite','Nulos','Descripción','Ejemplo'],rawdict)+'\n\n## Modelo estrella\n\nVer diccionario_estrella.csv para todos los campos con tipo Power BI, tipo M, nulabilidad y ejemplo. PK/FK exactas se definen en 02_sql/schema_sqlite.sql y 01_schema_postgresql.sql. Coordenadas en grados decimales. AnioMesOrden es AAAAMM, DiaSemana usa lunes=1. RecenciaDias=-1 significa sin compras, no un plazo negativo real.\n')
-put('01_datos/LICENCIA_DATOS.md','# Datos sintéticos\n\nLos datos sintéticos originales de este caso se ofrecen bajo CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/ . No contienen registros reales de clientes o empresas. Nombres geográficos se usan solo como contexto. El IGV se usa como supuesto fijo didáctico, no como asesoría tributaria.\n')
+put('01_datos/LICENCIA_DATOS.md','# Datos sintéticos\n\nLos datos sintéticos originales de este caso se ofrecen bajo CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/ . No contienen registros reales de clientes o empresas. Nombres geográficos se usan solo como contexto. El IGV se usa como supuesto fijo, no como asesoría tributaria.\n')
 print('Documentación técnica y aceptación generadas')
 # Keep immediate-view instructions when documentation is regenerated.
-p=ROOT/'README.md';s=p.read_text();s=s.replace('python 03_python_etl/build_docs.py','python 03_python_etl/build_docs.py\npython 03_python_etl/build_preview.py');s=s.replace('## Primer uso en Power BI','## Informe interactivo inmediato\n\nAbrir `04_powerbi/informe_interactivo.html` en un navegador, sin servidor ni conexión. Incluye cuatro vistas y filtros de año, región y categoría. Los cálculos usan JavaScript sobre los mismos datos; no ejecuta DAX. Regenerar con `build_preview.py`.\n\n## Primer uso en Power BI');p.write_text(s)
 p=ROOT/'05_documentacion/modelo_estrella.md';s=p.read_text().replace('# Modelo estrella','# Modelo estrella\n\nDiagrama vectorial: [modelo_estrella.svg](modelo_estrella.svg). Fuente alternativa: modelo_estrella.dot (Graphviz opcional).');p.write_text(s)

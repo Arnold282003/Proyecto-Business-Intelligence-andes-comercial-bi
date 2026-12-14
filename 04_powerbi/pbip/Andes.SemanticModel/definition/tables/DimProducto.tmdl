@@ -1,0 +1,43 @@
+table DimProducto
+
+	column ProductoID
+		dataType: int64
+		sourceColumn: ProductoID
+		summarizeBy: none
+
+	column Producto
+		dataType: string
+		sourceColumn: Producto
+		summarizeBy: none
+
+	column CategoriaID
+		dataType: int64
+		sourceColumn: CategoriaID
+		summarizeBy: none
+
+	column PrecioBaseCent
+		dataType: int64
+		sourceColumn: PrecioBaseCent
+		summarizeBy: none
+
+	column CostoBaseCent
+		dataType: int64
+		sourceColumn: CostoBaseCent
+		summarizeBy: none
+
+	column Categoria
+		dataType: string
+		sourceColumn: Categoria
+		summarizeBy: none
+
+	partition DimProducto = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(pRuta, [RelativePath="DimProducto.csv"]),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source,[PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers,{{"ProductoID", Int64.Type}, {"Producto", type text}, {"CategoriaID", Int64.Type}, {"PrecioBaseCent", Int64.Type}, {"CostoBaseCent", Int64.Type}, {"Categoria", type text}},"en-US"),
+				    TextCols = Table.ColumnsOfType(Typed,{type text}),
+				    Clean = Table.TransformColumns(Typed,List.Transform(TextCols,each {_, Text.Trim, type text}))
+				in
+				    Clean

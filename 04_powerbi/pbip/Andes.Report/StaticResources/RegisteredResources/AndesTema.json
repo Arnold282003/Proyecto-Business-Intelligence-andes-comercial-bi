@@ -1,0 +1,28 @@
+{
+  "name": "Andes Comercial",
+  "dataColors": [
+    "#087F8C",
+    "#16324F",
+    "#F2B134",
+    "#7B6D8D",
+    "#DB5461",
+    "#68B0AB"
+  ],
+  "background": "#F4F7FA",
+  "foreground": "#16324F",
+  "tableAccent": "#087F8C",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 14
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11
+    },
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 28
+    }
+  }
+}

@@ -1,0 +1,24 @@
+relationship d5757f0c-7ec9-52c6-a4eb-a04c2a13e7fd
+	fromColumn: FactVentas.Fecha
+	toColumn: DimFecha.Fecha
+	crossFilteringBehavior: oneDirection
+
+relationship 41fe782f-159c-58a0-ac1c-79ef5f8e1a3b
+	fromColumn: FactVentas.ClienteID
+	toColumn: DimCliente.ClienteID
+	crossFilteringBehavior: oneDirection
+
+relationship ee59e332-1c9a-5c29-bb16-010cb9e2482b
+	fromColumn: FactVentas.ProductoID
+	toColumn: DimProducto.ProductoID
+	crossFilteringBehavior: oneDirection
+
+relationship 4b097769-badb-5b5a-b135-4038cb8ae566
+	fromColumn: FactVentas.TiendaID
+	toColumn: DimTienda.TiendaID
+	crossFilteringBehavior: oneDirection
+
+relationship bd09e922-e9a8-5603-83bd-085a537c1411
+	fromColumn: FactVentas.VendedorID
+	toColumn: DimVendedor.VendedorID
+	crossFilteringBehavior: oneDirection
